@@ -105,6 +105,18 @@ class OrganizationRegisterView(generics.CreateAPIView):
             },
             status=status.HTTP_201_CREATED,
         )
+    
+    def get(self, request, *args, **kwargs):
+        organizations = Organization.objects.all()
+        serializer = OrganizationSerializer(organizations, many=True)
+        return Response(
+            {
+                "message": "Organizations fetched successfully.",
+                "count": len(serializer.data),
+                "organizations": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 
@@ -118,6 +130,9 @@ class OrganizationAdminRegisterView(generics.CreateAPIView):
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            print("❌ Serializer errors:", serializer.errors)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         serializer.is_valid(raise_exception=True)
         admin = serializer.save()
 
@@ -158,6 +173,7 @@ class OrganizationAdminRegisterView(generics.CreateAPIView):
             },
             status=status.HTTP_201_CREATED,
         )
+    
 class OrganizationAdminSigninView(generics.CreateAPIView):
     serializer_class = OrganizationAdminSigninSerializer
     permission_classes = [AllowAny]
@@ -222,3 +238,5 @@ class OrganizationAdminLogoutView(generics.GenericAPIView):
             )
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
